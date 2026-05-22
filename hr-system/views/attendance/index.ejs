@@ -1,0 +1,121 @@
+<div class="page-header">
+  <h4><i class="bi bi-calendar-check me-2"></i>الحضور والانصراف</h4>
+  <div class="d-flex gap-2">
+    <a href="/attendance/bulk" class="btn btn-outline-primary"><i class="bi bi-people me-1"></i>حضور جماعي</a>
+    <a href="/attendance/new" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>تسجيل حضور</a>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+  <form method="GET" action="/attendance">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-sm-3 col-lg-2">
+        <label class="form-label mb-1" style="font-size:0.75rem">السنة</label>
+        <select name="year" class="form-select">
+          <% for(let y = new Date().getFullYear(); y >= new Date().getFullYear()-2; y--) { %>
+          <option value="<%= y %>" <%= year == y ? 'selected' : '' %>><%= y %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-6 col-sm-3 col-lg-2">
+        <label class="form-label mb-1" style="font-size:0.75rem">الشهر</label>
+        <select name="month" class="form-select">
+          <% const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; %>
+          <% months.forEach((m, i) => { %>
+          <option value="<%= i+1 %>" <%= month == i+1 ? 'selected' : '' %>><%= m %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-sm-4 col-lg-3">
+        <label class="form-label mb-1" style="font-size:0.75rem">القسم</label>
+        <select name="department_id" class="form-select">
+          <option value="">كل الأقسام</option>
+          <% departments.forEach(d => { %>
+          <option value="<%= d.id %>" <%= departmentId == d.id ? 'selected' : '' %>><%= d.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>عرض</button>
+        <a href="/attendance" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Summary Cards -->
+<% const present = records.filter(r => r.status === 'present').length;
+   const absent  = records.filter(r => r.status === 'absent').length;
+   const late    = records.filter(r => r.status === 'late').length;
+   const half    = records.filter(r => r.status === 'half_day').length; %>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div><div class="stat-info"><div class="stat-label">حاضر</div><div class="stat-value"><%= present %></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon red"><i class="bi bi-x-circle-fill"></i></div><div class="stat-info"><div class="stat-label">غائب</div><div class="stat-value"><%= absent %></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon orange"><i class="bi bi-clock-fill"></i></div><div class="stat-info"><div class="stat-label">متأخر</div><div class="stat-value"><%= late %></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon teal"><i class="bi bi-calendar-half"></i></div><div class="stat-info"><div class="stat-label">نصف يوم</div><div class="stat-value"><%= half %></div></div></div></div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>سجل الحضور — <strong><%= months[month-1] %> <%= year %></strong> (<%= records.length %> سجل)</span>
+    <button onclick="printPage()" class="btn btn-sm btn-outline-secondary no-print"><i class="bi bi-printer me-1"></i>طباعة</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الموظف</th>
+          <th>القسم</th>
+          <th>التاريخ</th>
+          <th>وقت الحضور</th>
+          <th>وقت الانصراف</th>
+          <th>التأخير</th>
+          <th>أوفر تايم</th>
+          <th>الحالة</th>
+          <th class="no-print">حذف</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (records.length > 0) { %>
+          <% records.forEach(r => { %>
+          <tr>
+            <td>
+              <div class="emp-info">
+                <div class="emp-avatar" style="width:30px;height:30px;font-size:0.75rem"><%= r.employee_name.charAt(0) %></div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:600"><%= r.employee_name %></div>
+                  <div class="emp-code"><%= r.employee_code %></div>
+                </div>
+              </div>
+            </td>
+            <td><small><%= r.department_name || '—' %></small></td>
+            <td><small><%= new Date(r.attendance_date).toLocaleDateString('ar-EG') %></small></td>
+            <td><small class="text-success"><%= r.check_in || '—' %></small></td>
+            <td><small class="text-danger"><%= r.check_out || '—' %></small></td>
+            <td><small class="<%= r.late_minutes > 0 ? 'text-warning fw-600' : 'text-muted' %>"><%= r.late_minutes > 0 ? r.late_minutes + ' دقيقة' : '—' %></small></td>
+            <td><small class="<%= r.overtime_hours > 0 ? 'text-success fw-600' : 'text-muted' %>"><%= r.overtime_hours > 0 ? r.overtime_hours + ' س' : '—' %></small></td>
+            <td>
+              <% const statusMap = {present:'حاضر', absent:'غائب', late:'متأخر', half_day:'نصف يوم', holiday:'إجازة رسمية', weekend:'إجازة أسبوعية'} %>
+              <span class="status-badge <%= r.status %>"><%= statusMap[r.status] || r.status %></span>
+            </td>
+            <td class="no-print">
+              <form action="/attendance/<%= r.id %>?_method=DELETE" method="POST">
+                <button type="submit" class="btn btn-xs btn-outline-danger"
+                  onclick="return confirm('حذف هذا السجل؟')"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="9" class="text-center py-4 text-muted">لا توجد سجلات حضور لهذه الفترة</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+</script>

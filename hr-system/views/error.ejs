@@ -1,0 +1,14 @@
+<div class="d-flex flex-column align-items-center justify-content-center text-center" style="min-height:60vh">
+  <div style="font-size:4rem;color:var(--danger);line-height:1"><i class="bi bi-exclamation-triangle-fill"></i></div>
+  <h4 class="fw-700 mt-3 mb-1">خطأ في الخادم</h4>
+  <p class="text-muted mb-3">حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.</p>
+  <% if (locals.error) { %>
+  <div class="alert alert-danger text-start" style="max-width:500px;font-size:0.82rem;direction:ltr">
+    <%= error %>
+  </div>
+  <% } %>
+  <div class="d-flex gap-2">
+    <button onclick="history.back()" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</button>
+    <a href="/" class="btn btn-primary"><i class="bi bi-house me-2"></i>الرئيسية</a>
+  </div>
+</div>

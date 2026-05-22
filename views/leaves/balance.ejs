@@ -1,0 +1,80 @@
+<div class="page-header">
+  <h4><i class="bi bi-clipboard-data me-2"></i>رصيد الإجازات</h4>
+  <a href="/leaves" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+  <form method="GET" action="/leaves/balance">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-5 col-lg-4">
+        <label class="form-label mb-1" style="font-size:0.75rem">الموظف</label>
+        <select name="employee_id" class="form-select">
+          <% employees.forEach(e => { %>
+          <option value="<%= e.id %>" <%= employeeId == e.id ? 'selected':'' %>><%= e.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-sm-3 col-lg-2">
+        <label class="form-label mb-1" style="font-size:0.75rem">السنة</label>
+        <select name="year" class="form-select">
+          <% for(let y = new Date().getFullYear(); y >= new Date().getFullYear()-2; y--) { %>
+          <option value="<%= y %>" <%= year == y ? 'selected':'' %>><%= y %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>عرض</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<% if (employee) { %>
+<div class="card">
+  <div class="card-header">
+    <div class="emp-info">
+      <div class="emp-avatar"><%= employee.full_name.charAt(0) %></div>
+      <div>
+        <div class="fw-700"><%= employee.full_name %></div>
+        <div class="emp-code"><%= employee.employee_code %> | <%= employee.department_name || '—' %></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <% if (balance.length > 0) { %>
+    <div class="row g-3">
+      <% balance.forEach(b => { %>
+      <div class="col-md-4 col-sm-6">
+        <div class="p-3 border rounded" style="border-radius:var(--radius)!important">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-700" style="font-size:0.875rem"><%= b.leave_type_name %></span>
+            <span class="badge <%= b.paid ? 'bg-success' : 'bg-secondary' %>">
+              <%= b.paid ? 'مدفوعة' : 'غير مدفوعة' %>
+            </span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:0.82rem">
+            <span class="text-muted">الرصيد الكلي</span><strong><%= b.total_days %> يوم</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:0.82rem">
+            <span class="text-muted">المستخدم</span>
+            <strong class="text-danger"><%= b.used_days %> يوم</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:0.82rem">
+            <span class="text-muted">المتبقي</span>
+            <strong class="<%= b.remaining_days > 0 ? 'text-success' : 'text-danger' %>"><%= b.remaining_days %> يوم</strong>
+          </div>
+          <div class="progress mt-2" style="height:6px">
+            <div class="progress-bar <%= b.remaining_days > 0 ? 'bg-success' : 'bg-danger' %>"
+              style="width:<%= b.total_days > 0 ? Math.round(b.used_days/b.total_days*100) : 0 %>%"></div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="text-center py-4 text-muted">لا يوجد رصيد إجازات لهذا الموظف في سنة <%= year %></div>
+    <% } %>
+  </div>
+</div>
+<% } %>

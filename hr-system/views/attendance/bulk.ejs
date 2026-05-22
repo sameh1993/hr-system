@@ -1,0 +1,83 @@
+<div class="page-header">
+  <h4><i class="bi bi-people me-2"></i>تسجيل حضور جماعي</h4>
+  <a href="/attendance" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-info-circle me-2 text-info"></i>سجّل حضور جميع الموظفين دفعة واحدة</div>
+  <div class="card-body">
+    <form action="/attendance/bulk" method="POST">
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">تاريخ الحضور <span class="text-danger">*</span></label>
+          <input type="date" name="attendance_date" class="form-control" value="<%= today %>" required>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="selectAll">
+            <label class="form-check-label fw-600" for="selectAll">تحديد الكل</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:40px"><input type="checkbox" id="selectAll" class="form-check-input"></th>
+              <th>الموظف</th>
+              <th>الحالة</th>
+              <th>وقت الحضور</th>
+              <th>وقت الانصراف</th>
+              <th>دقائق التأخير</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% employees.forEach(emp => { %>
+            <tr>
+              <td>
+                <input type="checkbox" name="employee_ids[]" value="<%= emp.id %>" class="form-check-input emp-checkbox" checked>
+              </td>
+              <td>
+                <div class="emp-info">
+                  <div class="emp-avatar" style="width:32px;height:32px;font-size:0.8rem"><%= emp.full_name.charAt(0) %></div>
+                  <div>
+                    <div class="fw-600" style="font-size:0.875rem"><%= emp.full_name %></div>
+                    <div class="emp-code"><%= emp.employee_code %> | <%= emp.department_name || '—' %></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <select name="statuses[]" class="form-select form-select-sm" style="min-width:120px">
+                  <option value="present">حاضر</option>
+                  <option value="absent">غائب</option>
+                  <option value="late">متأخر</option>
+                  <option value="half_day">نصف يوم</option>
+                  <option value="holiday">إجازة رسمية</option>
+                  <option value="weekend">إجازة أسبوعية</option>
+                </select>
+              </td>
+              <td><input type="time" name="check_ins[]" class="form-control form-control-sm" value="09:00" style="width:110px"></td>
+              <td><input type="time" name="check_outs[]" class="form-control form-control-sm" value="17:00" style="width:110px"></td>
+              <td><input type="number" name="late_minutes[]" class="form-control form-control-sm" value="0" min="0" style="width:80px"></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <a href="/attendance" class="btn btn-outline-secondary">إلغاء</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-save me-1"></i>حفظ الحضور (<%= employees.length %> موظف)
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById('selectAll').addEventListener('change', function() {
+  document.querySelectorAll('.emp-checkbox').forEach(c => c.checked = this.checked);
+});
+</script>

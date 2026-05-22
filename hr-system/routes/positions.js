@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const ctrl = require('../controllers/deptPosController');
+router.get('/', ctrl.posIndex);
+router.get('/new', ctrl.posNew);
+router.post('/', ctrl.posCreate);
+router.get('/:id/edit', ctrl.posEdit);
+router.put('/:id', ctrl.posUpdate);
+router.delete('/:id', ctrl.posDelete);
+module.exports = router;

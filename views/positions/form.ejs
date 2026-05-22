@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h4><i class="bi bi-briefcase me-2"></i><%= title %></h4>
+  <a href="/positions" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form action="/positions<%= position ? '/' + position.id + '?_method=PUT' : '' %>" method="POST">
+      <div class="mb-3">
+        <label class="form-label">المسمى الوظيفي <span class="text-danger">*</span></label>
+        <input type="text" name="title" class="form-control" value="<%= position?.title || '' %>" required placeholder="مثال: مطور برمجيات">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">القسم</label>
+        <select name="department_id" class="form-select">
+          <option value="">اختر القسم</option>
+          <% departments.forEach(d => { %>
+          <option value="<%= d.id %>" <%= position?.department_id == d.id ? 'selected' : '' %>><%= d.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label">الحد الأدنى للراتب (ج.م)</label>
+          <input type="number" name="min_salary" class="form-control" min="0" step="0.01" value="<%= position?.min_salary || 0 %>">
+        </div>
+        <div class="col-6">
+          <label class="form-label">الحد الأقصى للراتب (ج.م)</label>
+          <input type="number" name="max_salary" class="form-control" min="0" step="0.01" value="<%= position?.max_salary || 0 %>">
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">وصف الوظيفة</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="مهام ومتطلبات الوظيفة"><%= position?.description || '' %></textarea>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="/positions" class="btn btn-outline-secondary">إلغاء</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-save me-1"></i><%= position ? 'حفظ التعديلات' : 'إضافة المسمى' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

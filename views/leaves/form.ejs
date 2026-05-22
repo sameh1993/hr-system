@@ -1,0 +1,51 @@
+<div class="page-header">
+  <h4><i class="bi bi-calendar2-plus me-2"></i>تقديم طلب إجازة</h4>
+  <a href="/leaves" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form action="/leaves" method="POST">
+      <div class="mb-3">
+        <label class="form-label">الموظف <span class="text-danger">*</span></label>
+        <select name="employee_id" class="form-select" required>
+          <option value="">اختر الموظف</option>
+          <% employees.forEach(e => { %>
+          <option value="<%= e.id %>"><%= e.full_name %> — <%= e.employee_code %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">نوع الإجازة <span class="text-danger">*</span></label>
+        <select name="leave_type_id" class="form-select" required>
+          <option value="">اختر نوع الإجازة</option>
+          <% leaveTypes.forEach(t => { %>
+          <option value="<%= t.id %>"><%= t.name %> (<%= t.days_per_year %> يوم/سنة) <%= !t.paid ? '— بدون راتب' : '' %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label">من تاريخ <span class="text-danger">*</span></label>
+          <input type="date" id="start_date" name="start_date" class="form-control" required>
+        </div>
+        <div class="col-6">
+          <label class="form-label">إلى تاريخ <span class="text-danger">*</span></label>
+          <input type="date" id="end_date" name="end_date" class="form-control" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">عدد الأيام</label>
+        <input type="number" id="days_count" name="days_count" class="form-control" min="1" value="1" readonly style="background:#f8f9fa">
+      </div>
+      <div class="mb-4">
+        <label class="form-label">سبب الإجازة</label>
+        <textarea name="reason" class="form-control" rows="3" placeholder="اذكر سبب طلب الإجازة..."></textarea>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="/leaves" class="btn btn-outline-secondary">إلغاء</a>
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send me-1"></i>تقديم الطلب</button>
+      </div>
+    </form>
+  </div>
+</div>

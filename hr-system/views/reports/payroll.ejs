@@ -1,0 +1,81 @@
+<div class="page-header">
+  <h4><i class="bi bi-cash-coin me-2"></i>تقرير الرواتب السنوي</h4>
+  <div class="d-flex gap-2">
+    <form method="GET" action="/reports/payroll" class="d-flex gap-2">
+      <select name="year" class="form-select" onchange="this.form.submit()">
+        <% for(let y=new Date().getFullYear(); y>=new Date().getFullYear()-3; y--) { %>
+        <option value="<%= y %>" <%= year==y?'selected':'' %>><%= y %></option>
+        <% } %>
+      </select>
+    </form>
+    <button onclick="printPage()" class="btn btn-outline-secondary no-print"><i class="bi bi-printer me-1"></i>طباعة</button>
+    <a href="/reports" class="btn btn-outline-secondary no-print"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+  </div>
+</div>
+
+<% const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; %>
+<% const totalGross = rows.reduce((s,r)=>s+parseFloat(r.total_gross||0),0);
+   const totalNet   = rows.reduce((s,r)=>s+parseFloat(r.total_net||0),0);
+   const totalTax   = rows.reduce((s,r)=>s+parseFloat(r.total_tax||0),0);
+   const totalSI    = rows.reduce((s,r)=>s+parseFloat(r.total_si||0),0); %>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon blue"><i class="bi bi-cash"></i></div><div class="stat-info"><div class="stat-label">إجمالي الرواتب</div><div class="stat-value" style="font-size:1.1rem"><%= Number(totalGross).toLocaleString('ar-EG') %></div><div class="stat-sub">ج.م</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon orange"><i class="bi bi-percent"></i></div><div class="stat-info"><div class="stat-label">إجمالي الضرائب</div><div class="stat-value" style="font-size:1.1rem"><%= Number(totalTax).toLocaleString('ar-EG') %></div><div class="stat-sub">ج.م</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon purple"><i class="bi bi-shield-check"></i></div><div class="stat-info"><div class="stat-label">إجمالي التأمينات</div><div class="stat-value" style="font-size:1.1rem"><%= Number(totalSI).toLocaleString('ar-EG') %></div><div class="stat-sub">ج.م (حصة الموظف)</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon teal"><i class="bi bi-wallet2"></i></div><div class="stat-info"><div class="stat-label">صافي المصروف</div><div class="stat-value" style="font-size:1.1rem"><%= Number(totalNet).toLocaleString('ar-EG') %></div><div class="stat-sub">ج.م</div></div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header fw-700"><i class="bi bi-table me-2"></i>تفاصيل شهرية — سنة <%= year %></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الشهر</th>
+          <th>عدد الموظفين</th>
+          <th>إجمالي الرواتب</th>
+          <th>التأمينات (موظف)</th>
+          <th>ضريبة الدخل</th>
+          <th>صافي المصروف</th>
+          <th>نسبة الصافي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (rows.length > 0) { %>
+          <% rows.forEach(r => { %>
+          <tr>
+            <td class="fw-600"><%= months[r.payroll_month-1] %></td>
+            <td><%= r.employee_count %></td>
+            <td><%= Number(r.total_gross).toLocaleString('ar-EG') %> ج.م</td>
+            <td class="text-warning"><%= Number(r.total_si).toLocaleString('ar-EG') %> ج.م</td>
+            <td class="text-danger"><%= Number(r.total_tax).toLocaleString('ar-EG') %> ج.م</td>
+            <td class="fw-700 text-success"><%= Number(r.total_net).toLocaleString('ar-EG') %> ج.م</td>
+            <td>
+              <% const pct = r.total_gross > 0 ? Math.round(r.total_net/r.total_gross*100) : 0 %>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px">
+                  <div class="progress-bar bg-success" style="width:<%= pct %>%"></div>
+                </div>
+                <small><%= pct %>%</small>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+          <tr style="background:var(--bg);font-weight:800">
+            <td>الإجمالي</td>
+            <td>—</td>
+            <td><%= Number(totalGross).toLocaleString('ar-EG') %> ج.م</td>
+            <td class="text-warning"><%= Number(totalSI).toLocaleString('ar-EG') %> ج.م</td>
+            <td class="text-danger"><%= Number(totalTax).toLocaleString('ar-EG') %> ج.م</td>
+            <td class="text-success"><%= Number(totalNet).toLocaleString('ar-EG') %> ج.م</td>
+            <td>—</td>
+          </tr>
+        <% } else { %>
+          <tr><td colspan="7" class="text-center py-4 text-muted">لا توجد بيانات رواتب لسنة <%= year %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

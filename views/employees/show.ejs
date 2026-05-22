@@ -1,0 +1,196 @@
+<!-- Profile Header -->
+<div class="emp-profile-header">
+  <div class="profile-avatar-lg">
+    <% if (employee.photo) { %>
+      <img src="/uploads/<%= employee.photo %>" alt="<%= employee.full_name %>">
+    <% } else { %>
+      <%= employee.full_name.charAt(0) %>
+    <% } %>
+  </div>
+  <div class="flex-grow-1">
+    <h3 class="mb-1 fw-800"><%= employee.full_name %></h3>
+    <p class="mb-1 opacity-75" style="font-size:0.9rem">
+      <i class="bi bi-briefcase me-1"></i><%= employee.position_title || 'لا يوجد مسمى وظيفي' %>
+      <span class="mx-2">|</span>
+      <i class="bi bi-diagram-3 me-1"></i><%= employee.department_name || 'لا يوجد قسم' %>
+    </p>
+    <p class="mb-0 opacity-60" style="font-size:0.8rem">
+      <i class="bi bi-tag me-1"></i><%= employee.employee_code %>
+      <span class="mx-2">|</span>
+      <i class="bi bi-calendar me-1"></i>تاريخ التعيين: <%= employee.hire_date ? new Date(employee.hire_date).toLocaleDateString('ar-EG') : '—' %>
+      <span class="mx-2">|</span>
+      <i class="bi bi-clock me-1"></i><%= employee.years_of_service || 0 %> سنة خدمة
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <span class="status-badge <%= employee.status %>" style="font-size:0.8rem;padding:6px 14px">
+      <% const statusMap = {active:'نشط', inactive:'غير نشط', suspended:'موقوف', resigned:'استقال', terminated:'مفصول'} %>
+      <%= statusMap[employee.status] %>
+    </span>
+    <a href="/employees/<%= employee.id %>/edit" class="btn btn-light btn-sm">
+      <i class="bi bi-pencil me-1"></i>تعديل
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Left Column -->
+  <div class="col-lg-4">
+    <!-- Contact Info -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person-lines-fill me-2"></i>معلومات التواصل</div>
+      <div class="card-body">
+        <div class="info-row"><i class="bi bi-envelope text-primary"></i><span><%= employee.email || '—' %></span></div>
+        <div class="info-row mt-2"><i class="bi bi-telephone text-primary"></i><span><%= employee.phone || '—' %></span></div>
+        <div class="info-row mt-2"><i class="bi bi-geo-alt text-primary"></i><span><%= employee.address || '—' %></span></div>
+        <div class="info-row mt-2"><i class="bi bi-person text-primary"></i>
+          <span>الجنس: <%= employee.gender === 'male' ? 'ذكر' : 'أنثى' %></span></div>
+        <div class="info-row mt-2"><i class="bi bi-calendar-date text-primary"></i>
+          <span>الميلاد: <%= employee.birth_date ? new Date(employee.birth_date).toLocaleDateString('ar-EG') : '—' %></span></div>
+      </div>
+    </div>
+
+    <!-- Salary Info -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-cash-coin me-2"></i>معلومات الراتب</div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">الراتب الأساسي</span>
+          <strong><%= Number(employee.base_salary).toLocaleString('ar-EG') %> ج.م</strong>
+        </div>
+        <% if (allowances && allowances.length > 0) { %>
+          <% const allowanceNames = {housing:'سكن', transportation:'مواصلات', meal:'غذاء', phone:'هاتف', medical:'طبي', performance:'أداء', other:'أخرى'} %>
+          <% let totalAllowances = 0; %>
+          <% allowances.forEach(a => { totalAllowances += parseFloat(a.amount); }) %>
+          <% allowances.forEach(a => { %>
+          <div class="d-flex justify-content-between mb-1" style="font-size:0.85rem">
+            <span class="text-muted">بدل <%= allowanceNames[a.allowance_type] || a.allowance_type %></span>
+            <span><%= Number(a.amount).toLocaleString('ar-EG') %> ج.م</span>
+          </div>
+          <% }) %>
+          <hr class="my-2">
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">إجمالي البدلات</span>
+            <strong class="text-success"><%= Number(totalAllowances).toLocaleString('ar-EG') %> ج.م</strong>
+          </div>
+        <% } %>
+
+        <% if (employee.bank_name) { %>
+        <hr class="my-2">
+        <div style="font-size:0.82rem" class="text-muted">
+          <i class="bi bi-bank me-1"></i><%= employee.bank_name %><br>
+          <small><%= employee.bank_account || '' %></small>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="col-lg-8">
+    <!-- Employment Details -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-briefcase me-2"></i>بيانات التوظيف</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <small class="text-muted d-block">القسم</small>
+            <strong><%= employee.department_name || '—' %></strong>
+          </div>
+          <div class="col-sm-6">
+            <small class="text-muted d-block">المسمى الوظيفي</small>
+            <strong><%= employee.position_title || '—' %></strong>
+          </div>
+          <div class="col-sm-6">
+            <small class="text-muted d-block">المدير المباشر</small>
+            <strong><%= employee.manager_name || '—' %></strong>
+          </div>
+          <div class="col-sm-6">
+            <small class="text-muted d-block">نوع التوظيف</small>
+            <% const typeMap = {full_time:'دوام كامل', part_time:'دوام جزئي', contract:'عقد مؤقت', intern:'متدرب'} %>
+            <strong><%= typeMap[employee.employment_type] || employee.employment_type %></strong>
+          </div>
+          <div class="col-sm-6">
+            <small class="text-muted d-block">الرقم القومي</small>
+            <strong><%= employee.national_id || '—' %></strong>
+          </div>
+          <div class="col-sm-6">
+            <small class="text-muted d-block">تاريخ التعيين</small>
+            <strong><%= employee.hire_date ? new Date(employee.hire_date).toLocaleDateString('ar-EG') : '—' %></strong>
+          </div>
+        </div>
+        <% if (employee.notes) { %>
+        <div class="mt-3 p-3 bg-light rounded" style="font-size:0.85rem">
+          <strong>ملاحظات:</strong> <%= employee.notes %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Payroll History -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-receipt me-2"></i>سجل الرواتب</span>
+        <a href="/payroll?employee_id=<%= employee.id %>" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table" style="font-size:0.85rem">
+          <thead>
+            <tr>
+              <th>الشهر</th>
+              <th>الإجمالي</th>
+              <th>الخصومات</th>
+              <th>الصافي</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (payrollHistory && payrollHistory.length > 0) { %>
+              <% payrollHistory.slice(0,6).forEach(p => { %>
+              <tr>
+                <td><%= p.payroll_month %>/<%= p.payroll_year %></td>
+                <td><%= Number(p.gross_salary).toLocaleString('ar-EG') %> ج.م</td>
+                <td class="text-danger">
+                  <%= Number((p.absence_deduction||0)+(p.social_insurance_employee||0)+(p.income_tax||0)).toLocaleString('ar-EG') %> ج.م
+                </td>
+                <td class="fw-bold text-success"><%= Number(p.net_salary).toLocaleString('ar-EG') %> ج.م</td>
+                <td>
+                  <span class="status-badge <%= p.status %>">
+                    <% const ps={draft:'مسودة',approved:'معتمد',paid:'مدفوع'} %>
+                    <%= ps[p.status] %>
+                  </span>
+                </td>
+              </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="5" class="text-center text-muted py-3">لا يوجد سجل رواتب</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 mt-3 no-print">
+  <a href="/employees/<%= employee.id %>/edit" class="btn btn-primary">
+    <i class="bi bi-pencil me-1"></i>تعديل البيانات
+  </a>
+  <a href="/attendance?employee_id=<%= employee.id %>" class="btn btn-outline-info">
+    <i class="bi bi-calendar-check me-1"></i>سجل الحضور
+  </a>
+  <a href="/leaves?employee_id=<%= employee.id %>" class="btn btn-outline-warning">
+    <i class="bi bi-calendar2-heart me-1"></i>الإجازات
+  </a>
+  <form action="/employees/<%= employee.id %>?_method=DELETE" method="POST" class="me-auto">
+    <button type="submit" class="btn btn-outline-danger"
+      onclick="return confirm('هل تريد حذف هذا الموظف نهائياً؟')">
+      <i class="bi bi-trash me-1"></i>حذف
+    </button>
+  </form>
+</div>
+
+<style>
+.info-row { display:flex; align-items:center; gap:10px; font-size:0.875rem; }
+.info-row i { width:18px; text-align:center; }
+</style>

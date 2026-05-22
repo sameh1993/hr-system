@@ -1,0 +1,37 @@
+<div class="login-card">
+  <div class="login-logo">
+    <i class="bi bi-people-fill"></i>
+  </div>
+  <h4 class="text-center fw-800 mb-1" style="font-weight:800">نظام HR</h4>
+  <p class="text-center text-muted mb-4" style="font-size:0.85rem">إدارة الموارد البشرية المتكاملة</p>
+
+  <% if (error_msg && error_msg.length > 0) { %>
+  <div class="alert alert-danger py-2" style="font-size:0.85rem">
+    <i class="bi bi-exclamation-circle me-1"></i> <%= error_msg %>
+  </div>
+  <% } %>
+
+  <form action="/auth/login" method="POST">
+    <div class="mb-3">
+      <label class="form-label">اسم المستخدم</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-person"></i></span>
+        <input type="text" name="username" class="form-control" placeholder="اسم المستخدم" required autocomplete="username">
+      </div>
+    </div>
+    <div class="mb-4">
+      <label class="form-label">كلمة المرور</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+        <input type="password" name="password" class="form-control" placeholder="كلمة المرور" required autocomplete="current-password">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2" style="font-size:1rem">
+      <i class="bi bi-box-arrow-in-right me-2"></i>تسجيل الدخول
+    </button>
+  </form>
+
+  <p class="text-center text-muted mt-4 mb-0" style="font-size:0.75rem">
+    بيانات الدخول الافتراضية: admin / admin123
+  </p>
+</div>

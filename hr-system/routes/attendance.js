@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const ctrl = require('../controllers/attendanceController');
+router.get('/', ctrl.index);
+router.get('/new', ctrl.newRecord);
+router.post('/', ctrl.save);
+router.get('/bulk', ctrl.bulkNew);
+router.post('/bulk', ctrl.bulkSave);
+router.delete('/:id', ctrl.delete);
+module.exports = router;

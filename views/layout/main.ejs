@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | نظام إدارة الموارد البشرية</title>
+
+  <!-- Bootstrap 5 RTL -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <!-- Google Fonts Arabic -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="bi bi-people-fill"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">نظام HR</span>
+      <span class="brand-sub">إدارة الموارد البشرية</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">القائمة الرئيسية</div>
+    
+    <a href="/" class="nav-item <%= currentPath === '/' ? 'active' : '' %>">
+      <i class="bi bi-speedometer2"></i>
+      <span>لوحة التحكم</span>
+    </a>
+
+    <div class="nav-section-title">إدارة الموظفين</div>
+    
+    <a href="/employees" class="nav-item <%= currentPath.startsWith('/employees') ? 'active' : '' %>">
+      <i class="bi bi-people"></i>
+      <span>الموظفون</span>
+    </a>
+    <a href="/departments" class="nav-item <%= currentPath.startsWith('/departments') ? 'active' : '' %>">
+      <i class="bi bi-diagram-3"></i>
+      <span>الأقسام</span>
+    </a>
+    <a href="/positions" class="nav-item <%= currentPath.startsWith('/positions') ? 'active' : '' %>">
+      <i class="bi bi-briefcase"></i>
+      <span>المسميات الوظيفية</span>
+    </a>
+
+    <div class="nav-section-title">الوقت والإجازات</div>
+    
+    <a href="/attendance" class="nav-item <%= currentPath.startsWith('/attendance') ? 'active' : '' %>">
+      <i class="bi bi-calendar-check"></i>
+      <span>الحضور والانصراف</span>
+    </a>
+    <a href="/leaves" class="nav-item <%= currentPath.startsWith('/leaves') ? 'active' : '' %>">
+      <i class="bi bi-calendar2-heart"></i>
+      <span>الإجازات</span>
+      <% if (locals.pendingLeavesCount > 0) { %>
+        <span class="badge-count"><%= locals.pendingLeavesCount %></span>
+      <% } %>
+    </a>
+
+    <div class="nav-section-title">المالية</div>
+    
+    <a href="/payroll" class="nav-item <%= currentPath.startsWith('/payroll') ? 'active' : '' %>">
+      <i class="bi bi-cash-coin"></i>
+      <span>مسير الرواتب</span>
+    </a>
+
+    <div class="nav-section-title">التحليلات</div>
+    
+    <a href="/reports" class="nav-item <%= currentPath.startsWith('/reports') ? 'active' : '' %>">
+      <i class="bi bi-bar-chart-line"></i>
+      <span>التقارير</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <% if (user) { %>
+    <div class="user-info">
+      <div class="user-avatar"><%= user.full_name.charAt(0) %></div>
+      <div class="user-details">
+        <span class="user-name"><%= user.full_name %></span>
+        <span class="user-role">
+          <% const roles = {admin:'مدير النظام', hr_manager:'مدير HR', hr_officer:'موظف HR', viewer:'مشاهد'} %>
+          <%= roles[user.role] || user.role %>
+        </span>
+      </div>
+    </div>
+    <a href="/auth/logout" class="logout-btn" title="تسجيل الخروج">
+      <i class="bi bi-box-arrow-left"></i>
+    </a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-wrapper" id="mainWrapper">
+  <!-- Top Navbar -->
+  <nav class="top-navbar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="page-title">
+      <h5 class="mb-0"><%= title %></h5>
+    </div>
+
+    <div class="navbar-actions">
+      <div class="dropdown">
+        <button class="btn-icon" data-bs-toggle="dropdown">
+          <i class="bi bi-bell"></i>
+          <span class="notif-badge"></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-start notif-dropdown">
+          <h6 class="dropdown-header">الإشعارات</h6>
+          <a href="/leaves?status=pending" class="dropdown-item">
+            <i class="bi bi-calendar2-heart text-warning me-2"></i>
+            طلبات إجازة في الانتظار
+          </a>
+        </div>
+      </div>
+      <div class="current-date">
+        <i class="bi bi-calendar3"></i>
+        <span id="currentDate"></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <div class="page-content">
+    <!-- Flash Messages -->
+    <% if (success_msg && success_msg.length > 0) { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      <%= success_msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <% } %>
+    <% if (error_msg && error_msg.length > 0) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-circle-fill me-2"></i>
+      <%= error_msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <% } %>
+    <% if (warning_msg && warning_msg.length > 0) { %>
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <%= warning_msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <% } %>
+
+    <%- body %>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Custom JS -->
+<script src="/js/main.js"></script>
+</body>
+</html>

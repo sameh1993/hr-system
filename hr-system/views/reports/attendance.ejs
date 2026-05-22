@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h4><i class="bi bi-calendar-check me-2"></i>تقرير الحضور الشهري</h4>
+  <div class="d-flex gap-2">
+    <form method="GET" action="/reports/attendance" class="d-flex gap-2">
+      <select name="month" class="form-select" onchange="this.form.submit()">
+        <% const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; %>
+        <% months.forEach((m,i) => { %>
+        <option value="<%= i+1 %>" <%= month==i+1?'selected':'' %>><%= m %></option>
+        <% }) %>
+      </select>
+      <input type="hidden" name="year" value="<%= year %>">
+    </form>
+    <button onclick="printPage()" class="btn btn-outline-secondary no-print"><i class="bi bi-printer me-1"></i>طباعة</button>
+    <a href="/reports" class="btn btn-outline-secondary no-print"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header fw-700">
+    <i class="bi bi-table me-2"></i>تقرير حضور — <%= months[month-1] %> <%= year %>
+  </div>
+  <div class="table-responsive">
+    <table class="table" style="font-size:0.85rem">
+      <thead>
+        <tr>
+          <th>الموظف</th>
+          <th>القسم</th>
+          <th>حاضر</th>
+          <th>غائب</th>
+          <th>متأخر</th>
+          <th>أوفر تايم (س)</th>
+          <th>نسبة الحضور</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (rows.length > 0) { %>
+          <% rows.forEach(r => { %>
+          <% const total = (r.present||0)+(r.absent||0)+(r.late||0);
+             const pct = total > 0 ? Math.round((r.present+r.late)/total*100) : 0; %>
+          <tr>
+            <td class="fw-600"><%= r.name %></td>
+            <td><small><%= r.dept||'—' %></small></td>
+            <td><span class="status-badge present"><%= r.present||0 %></span></td>
+            <td><span class="status-badge absent"><%= r.absent||0 %></span></td>
+            <td><span class="status-badge late"><%= r.late||0 %></span></td>
+            <td class="text-success fw-600"><%= Number(r.overtime||0).toFixed(1) %></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;min-width:60px">
+                  <div class="progress-bar <%= pct>=80?'bg-success':pct>=60?'bg-warning':'bg-danger' %>" style="width:<%= pct %>%"></div>
+                </div>
+                <small class="fw-600"><%= pct %>%</small>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7" class="text-center py-4 text-muted">لا توجد بيانات حضور لهذه الفترة</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

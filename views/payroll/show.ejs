@@ -1,0 +1,91 @@
+<div class="page-header no-print">
+  <h4><i class="bi bi-receipt me-2"></i>تفاصيل الراتب</h4>
+  <div class="d-flex gap-2">
+    <button onclick="printPage()" class="btn btn-outline-secondary"><i class="bi bi-printer me-1"></i>طباعة</button>
+    <a href="/payroll" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+  </div>
+</div>
+
+<div class="salary-slip">
+  <!-- Header -->
+  <div class="slip-header">
+    <h5 class="mb-1 fw-800">قسيمة راتب</h5>
+    <p class="mb-0 opacity-75">
+      <% const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; %>
+      <%= months[record.payroll_month-1] %> <%= record.payroll_year %>
+    </p>
+  </div>
+
+  <div class="card" style="border-radius:0 0 var(--radius) var(--radius);border-top:none">
+    <div class="card-body p-0">
+      <!-- Employee Info -->
+      <div class="p-4 border-bottom">
+        <div class="row g-2">
+          <div class="col-6"><small class="text-muted d-block">اسم الموظف</small><strong><%= record.employee_name %></strong></div>
+          <div class="col-6"><small class="text-muted d-block">كود الموظف</small><strong><%= record.employee_code %></strong></div>
+          <div class="col-6"><small class="text-muted d-block">القسم</small><strong><%= record.department_name||'—' %></strong></div>
+          <div class="col-6"><small class="text-muted d-block">المسمى الوظيفي</small><strong><%= record.position_title||'—' %></strong></div>
+        </div>
+      </div>
+
+      <!-- Earnings -->
+      <table class="slip-table">
+        <thead><tr><td colspan="2" class="fw-700 p-3" style="background:var(--bg);font-size:0.8rem;letter-spacing:.05em;text-transform:uppercase">المستحقات</td></tr></thead>
+        <tbody>
+          <tr><td class="label">الراتب الأساسي</td><td class="amount positive"><%= Number(record.base_salary).toLocaleString('ar-EG') %> ج.م</td></tr>
+          <% if (record.housing_allowance > 0) { %><tr><td class="label">بدل السكن</td><td class="amount positive"><%= Number(record.housing_allowance).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <% if (record.transportation_allowance > 0) { %><tr><td class="label">بدل المواصلات</td><td class="amount positive"><%= Number(record.transportation_allowance).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <% if (record.meal_allowance > 0) { %><tr><td class="label">بدل الغذاء</td><td class="amount positive"><%= Number(record.meal_allowance).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <% if (record.other_allowances > 0) { %><tr><td class="label">بدلات أخرى</td><td class="amount positive"><%= Number(record.other_allowances).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <% if (record.overtime_pay > 0) { %><tr><td class="label">أجر إضافي (<%= record.overtime_hours %> ساعة)</td><td class="amount positive"><%= Number(record.overtime_pay).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <tr style="background:rgba(46,204,113,0.05)">
+            <td class="label fw-700">إجمالي المستحقات</td>
+            <td class="amount positive fw-700"><%= Number(record.gross_salary).toLocaleString('ar-EG') %> ج.م</td>
+          </tr>
+        </tbody>
+
+        <!-- Deductions -->
+        <thead><tr><td colspan="2" class="fw-700 p-3" style="background:var(--bg);font-size:0.8rem;letter-spacing:.05em;text-transform:uppercase">الخصومات</td></tr></thead>
+        <tbody>
+          <% if (record.absence_deduction > 0) { %><tr><td class="label">خصم الغياب</td><td class="amount negative">- <%= Number(record.absence_deduction).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <% if (record.late_deduction > 0) { %><tr><td class="label">خصم التأخير</td><td class="amount negative">- <%= Number(record.late_deduction).toLocaleString('ar-EG') %> ج.م</td></tr><% } %>
+          <tr><td class="label">التأمينات الاجتماعية (11%)</td><td class="amount negative">- <%= Number(record.social_insurance_employee).toLocaleString('ar-EG') %> ج.م</td></tr>
+          <tr><td class="label">ضريبة الدخل</td><td class="amount negative">- <%= Number(record.income_tax).toLocaleString('ar-EG') %> ج.م</td></tr>
+          <tr style="background:rgba(231,76,60,0.05)">
+            <td class="label fw-700">إجمالي الخصومات</td>
+            <td class="amount negative fw-700">- <%= Number((record.absence_deduction||0)+(record.late_deduction||0)+(record.social_insurance_employee||0)+(record.income_tax||0)).toLocaleString('ar-EG') %> ج.م</td>
+          </tr>
+        </tbody>
+
+        <!-- Net -->
+        <tfoot>
+          <tr class="slip-total">
+            <td class="p-4">صافي الراتب</td>
+            <td class="p-4" style="text-align:left;font-size:1.3rem"><%= Number(record.net_salary).toLocaleString('ar-EG') %> ج.م</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Footer Info -->
+      <div class="p-4 d-flex justify-content-between flex-wrap gap-2" style="font-size:0.8rem;background:var(--bg)">
+        <div>
+          <span class="text-muted">طريقة الصرف: </span>
+          <% const pm={cash:'نقداً', bank_transfer:'تحويل بنكي', check:'شيك'} %>
+          <strong><%= pm[record.payment_method]||record.payment_method %></strong>
+        </div>
+        <div>
+          <span class="text-muted">الحالة: </span>
+          <% const ps={draft:'مسودة',approved:'معتمد',paid:'مدفوع'} %>
+          <span class="status-badge <%= record.status %>"><%= ps[record.status] %></span>
+        </div>
+        <% if (record.payment_date) { %>
+        <div>
+          <span class="text-muted">تاريخ الصرف: </span>
+          <strong><%= new Date(record.payment_date).toLocaleDateString('ar-EG') %></strong>
+        </div>
+        <% } %>
+        <div class="text-muted">تأمينات صاحب العمل: <strong><%= Number(record.social_insurance_employer||0).toLocaleString('ar-EG') %> ج.م</strong></div>
+      </div>
+    </div>
+  </div>
+</div>

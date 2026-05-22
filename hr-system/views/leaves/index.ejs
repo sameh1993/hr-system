@@ -1,0 +1,146 @@
+<div class="page-header">
+  <h4><i class="bi bi-calendar2-heart me-2"></i>طلبات الإجازات</h4>
+  <div class="d-flex gap-2">
+    <a href="/leaves/balance" class="btn btn-outline-info"><i class="bi bi-clipboard-data me-1"></i>رصيد الإجازات</a>
+    <a href="/leaves/new" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>طلب إجازة</a>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+  <form method="GET" action="/leaves">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-sm-3 col-lg-2">
+        <select name="status" class="form-select">
+          <option value="">كل الحالات</option>
+          <option value="pending"  <%= filters.status === 'pending'  ? 'selected':'' %>>معلق</option>
+          <option value="approved" <%= filters.status === 'approved' ? 'selected':'' %>>معتمد</option>
+          <option value="rejected" <%= filters.status === 'rejected' ? 'selected':'' %>>مرفوض</option>
+          <option value="cancelled"<%= filters.status === 'cancelled'? 'selected':'' %>>ملغي</option>
+        </select>
+      </div>
+      <div class="col-6 col-sm-3 col-lg-2">
+        <select name="year" class="form-select">
+          <% for(let y = new Date().getFullYear(); y >= new Date().getFullYear()-2; y--) { %>
+          <option value="<%= y %>" <%= filters.year == y ? 'selected':'' %>><%= y %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>تصفية</button>
+        <a href="/leaves" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<% if (pendingCount > 0) { %>
+<div class="alert alert-warning d-flex align-items-center gap-2 py-2">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>يوجد <strong><%= pendingCount %></strong> طلب إجازة بانتظار الموافقة</span>
+</div>
+<% } %>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الموظف</th>
+          <th>القسم</th>
+          <th>نوع الإجازة</th>
+          <th>من</th>
+          <th>إلى</th>
+          <th>الأيام</th>
+          <th>السبب</th>
+          <th>الحالة</th>
+          <th class="no-print">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (requests.length > 0) { %>
+          <% requests.forEach(r => { %>
+          <tr>
+            <td>
+              <div class="emp-info">
+                <div class="emp-avatar" style="width:30px;height:30px;font-size:0.75rem"><%= r.employee_name.charAt(0) %></div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:600"><%= r.employee_name %></div>
+                  <div class="emp-code"><%= r.employee_code %></div>
+                </div>
+              </div>
+            </td>
+            <td><small><%= r.department_name || '—' %></small></td>
+            <td>
+              <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                <%= r.leave_type_name %>
+              </span>
+              <% if (!r.paid) { %><small class="text-muted d-block">بدون راتب</small><% } %>
+            </td>
+            <td><small><%= new Date(r.start_date).toLocaleDateString('ar-EG') %></small></td>
+            <td><small><%= new Date(r.end_date).toLocaleDateString('ar-EG') %></small></td>
+            <td><strong><%= r.days_count %></strong> <small class="text-muted">يوم</small></td>
+            <td><small class="text-muted" style="max-width:120px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= r.reason || '—' %></small></td>
+            <td>
+              <% const sm = {pending:'معلق', approved:'معتمد', rejected:'مرفوض', cancelled:'ملغي'} %>
+              <span class="status-badge <%= r.status %>"><%= sm[r.status] %></span>
+            </td>
+            <td class="no-print">
+              <% if (r.status === 'pending') { %>
+              <div class="action-btns">
+                <form action="/leaves/<%= r.id %>/approve" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-xs btn-success" title="موافقة"
+                    onclick="return confirm('الموافقة على إجازة <%= r.employee_name %>؟')">
+                    <i class="bi bi-check-lg"></i>
+                  </button>
+                </form>
+                <button type="button" class="btn btn-xs btn-danger" title="رفض"
+                  onclick="showRejectModal(<%= r.id %>)">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+              <% } else if (r.status === 'approved') { %>
+              <form action="/leaves/<%= r.id %>/cancel" method="POST">
+                <button type="submit" class="btn btn-xs btn-outline-secondary"
+                  onclick="return confirm('إلغاء هذه الإجازة؟')">إلغاء</button>
+              </form>
+              <% } %>
+            </td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="9" class="text-center py-4 text-muted">لا توجد طلبات إجازات</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-700"><i class="bi bi-x-circle text-danger me-2"></i>رفض طلب الإجازة</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="rejectForm" method="POST">
+        <div class="modal-body">
+          <label class="form-label">سبب الرفض</label>
+          <textarea name="rejection_reason" class="form-control" rows="3" placeholder="اذكر سبب رفض الطلب..." required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle me-1"></i>رفض الطلب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function showRejectModal(id) {
+  document.getElementById('rejectForm').action = `/leaves/${id}/reject`;
+  new bootstrap.Modal(document.getElementById('rejectModal')).show();
+}
+</script>

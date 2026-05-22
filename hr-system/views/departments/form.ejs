@@ -1,0 +1,34 @@
+<div class="page-header">
+  <h4><i class="bi bi-diagram-3 me-2"></i><%= title %></h4>
+  <a href="/departments" class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>رجوع</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form action="/departments<%= dept ? '/' + dept.id + '?_method=PUT' : '' %>" method="POST">
+      <div class="mb-3">
+        <label class="form-label">اسم القسم <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" value="<%= dept?.name || '' %>" required placeholder="مثال: الموارد البشرية">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">الوصف</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="وصف مختصر للقسم"><%= dept?.description || '' %></textarea>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">مدير القسم</label>
+        <select name="manager_id" class="form-select">
+          <option value="">بدون مدير</option>
+          <% managers.forEach(m => { %>
+          <option value="<%= m.id %>" <%= dept?.manager_id == m.id ? 'selected' : '' %>><%= m.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="/departments" class="btn btn-outline-secondary">إلغاء</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-save me-1"></i><%= dept ? 'حفظ التعديلات' : 'إضافة القسم' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

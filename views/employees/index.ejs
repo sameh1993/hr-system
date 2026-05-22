@@ -1,0 +1,121 @@
+<div class="page-header">
+  <h4><i class="bi bi-people me-2"></i>الموظفون</h4>
+  <a href="/employees/new" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i>إضافة موظف
+  </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <form method="GET" action="/employees">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <input type="text" name="search" class="form-control" placeholder="🔍 بحث بالاسم أو الكود..." value="<%= filters.search %>">
+      </div>
+      <div class="col-6 col-sm-4 col-lg-2">
+        <select name="department_id" class="form-select">
+          <option value="">كل الأقسام</option>
+          <% departments.forEach(d => { %>
+          <option value="<%= d.id %>" <%= filters.department_id == d.id ? 'selected' : '' %>><%= d.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-sm-4 col-lg-2">
+        <select name="status" class="form-select">
+          <option value="">كل الحالات</option>
+          <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>نشط</option>
+          <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>غير نشط</option>
+          <option value="suspended" <%= filters.status === 'suspended' ? 'selected' : '' %>>موقوف</option>
+          <option value="resigned" <%= filters.status === 'resigned' ? 'selected' : '' %>>استقال</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-auto d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>تصفية</button>
+        <a href="/employees" class="btn btn-outline-secondary"><i class="bi bi-x"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>إجمالي النتائج: <strong><%= employees.length %></strong> موظف</span>
+    <button class="btn btn-sm btn-outline-secondary" onclick="printPage()">
+      <i class="bi bi-printer me-1"></i>طباعة
+    </button>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الموظف</th>
+          <th>القسم</th>
+          <th>المسمى الوظيفي</th>
+          <th>نوع التوظيف</th>
+          <th>الراتب الأساسي</th>
+          <th>سنوات الخدمة</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (employees.length > 0) { %>
+          <% employees.forEach(emp => { %>
+          <tr>
+            <td>
+              <div class="emp-info">
+                <div class="emp-avatar">
+                  <% if (emp.photo) { %>
+                    <img src="/uploads/<%= emp.photo %>" alt="">
+                  <% } else { %>
+                    <%= emp.full_name.charAt(0) %>
+                  <% } %>
+                </div>
+                <div>
+                  <div class="emp-name"><a href="/employees/<%= emp.id %>" class="text-decoration-none text-dark"><%= emp.full_name %></a></div>
+                  <div class="emp-code"><i class="bi bi-tag me-1"></i><%= emp.employee_code %></div>
+                </div>
+              </div>
+            </td>
+            <td><%= emp.department_name || '<span class="text-muted">—</span>' %></td>
+            <td><%= emp.position_title || '<span class="text-muted">—</span>' %></td>
+            <td>
+              <% const typeMap = {full_time:'دوام كامل', part_time:'دوام جزئي', contract:'عقد', intern:'متدرب'} %>
+              <small><%= typeMap[emp.employment_type] || emp.employment_type %></small>
+            </td>
+            <td class="fw-600"><%= Number(emp.base_salary).toLocaleString('ar-EG') %> ج.م</td>
+            <td><%= emp.years_of_service || 0 %> سنة</td>
+            <td>
+              <span class="status-badge <%= emp.status %>">
+                <% const statusMap = {active:'نشط', inactive:'غير نشط', suspended:'موقوف', resigned:'استقال', terminated:'مفصول'} %>
+                <%= statusMap[emp.status] || emp.status %>
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <a href="/employees/<%= emp.id %>" class="btn btn-sm btn-outline-info" title="عرض"><i class="bi bi-eye"></i></a>
+                <a href="/employees/<%= emp.id %>/edit" class="btn btn-sm btn-outline-primary" title="تعديل"><i class="bi bi-pencil"></i></a>
+                <form action="/employees/<%= emp.id %>?_method=DELETE" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" 
+                    data-confirm="هل تريد حذف الموظف <%= emp.full_name %>؟"
+                    onclick="return confirm('هل تريد حذف الموظف <%= emp.full_name %>؟')">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-people" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.3"></i>
+              لا يوجد موظفون مطابقون للبحث
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

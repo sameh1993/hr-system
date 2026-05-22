@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const ctrl = require('../controllers/payrollController');
+router.get('/', ctrl.index);
+router.post('/generate', ctrl.generate);
+router.post('/approve-all', ctrl.approveAll);
+router.get('/:id', ctrl.show);
+router.post('/:id/approve', ctrl.approve);
+router.post('/:id/paid', ctrl.markPaid);
+router.delete('/:id', ctrl.delete);
+module.exports = router;

@@ -1,0 +1,192 @@
+<div class="page-header">
+  <h4><i class="bi bi-cash-coin me-2"></i>مسير الرواتب</h4>
+</div>
+
+<!-- Filter + Generate -->
+<div class="filter-bar">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-sm-4 col-lg-2">
+      <label class="form-label mb-1" style="font-size:0.75rem">الشهر</label>
+      <form id="filterForm" method="GET" action="/payroll">
+        <select name="month" class="form-select" onchange="this.form.submit()">
+          <% const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; %>
+          <% months.forEach((m,i) => { %>
+          <option value="<%= i+1 %>" <%= filters.month == i+1 ? 'selected':'' %>><%= m %></option>
+          <% }) %>
+        </select>
+      </form>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <label class="form-label mb-1" style="font-size:0.75rem">السنة</label>
+      <form method="GET" action="/payroll">
+        <input type="hidden" name="month" value="<%= filters.month %>">
+        <select name="year" class="form-select" onchange="this.form.submit()">
+          <% for(let y=new Date().getFullYear(); y>=new Date().getFullYear()-3; y--) { %>
+          <option value="<%= y %>" <%= filters.year == y ? 'selected':'' %>><%= y %></option>
+          <% } %>
+        </select>
+      </form>
+    </div>
+    <div class="col-sm-auto ms-auto d-flex gap-2 flex-wrap">
+      <!-- Generate Payroll -->
+      <form action="/payroll/generate" method="POST">
+        <input type="hidden" name="month" value="<%= filters.month %>">
+        <input type="hidden" name="year" value="<%= filters.year %>">
+        <button type="submit" class="btn btn-outline-primary"
+          onclick="return confirm('توليد مسير رواتب <%= filters.month %>/<%= filters.year %>؟ سيتم حساب رواتب كل الموظفين النشطين.')">
+          <i class="bi bi-calculator me-1"></i>توليد المسير
+        </button>
+      </form>
+      <!-- Approve All -->
+      <% if (records.some(r => r.status === 'draft')) { %>
+      <form action="/payroll/approve-all" method="POST">
+        <input type="hidden" name="month" value="<%= filters.month %>">
+        <input type="hidden" name="year" value="<%= filters.year %>">
+        <button type="submit" class="btn btn-success"
+          onclick="return confirm('اعتماد جميع رواتب هذا الشهر؟')">
+          <i class="bi bi-check-all me-1"></i>اعتماد الكل
+        </button>
+      </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Summary -->
+<% if (summary && summary.employee_count > 0) { %>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon blue"><i class="bi bi-people"></i></div>
+    <div class="stat-info"><div class="stat-label">عدد الموظفين</div><div class="stat-value"><%= summary.employee_count %></div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon green"><i class="bi bi-cash"></i></div>
+    <div class="stat-info"><div class="stat-label">إجمالي الرواتب</div>
+    <div class="stat-value" style="font-size:1.1rem"><%= Number(summary.total_gross||0).toLocaleString('ar-EG') %></div>
+    <div class="stat-sub">ج.م</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon orange"><i class="bi bi-receipt"></i></div>
+    <div class="stat-info"><div class="stat-label">إجمالي الضرائب والتأمينات</div>
+    <div class="stat-value" style="font-size:1.1rem"><%= Number((summary.total_tax||0)+(summary.total_si_employee||0)).toLocaleString('ar-EG') %></div>
+    <div class="stat-sub">ج.م</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon teal"><i class="bi bi-wallet2"></i></div>
+    <div class="stat-info"><div class="stat-label">صافي المصروف</div>
+    <div class="stat-value" style="font-size:1.1rem"><%= Number(summary.total_net||0).toLocaleString('ar-EG') %></div>
+    <div class="stat-sub">ج.م</div></div></div>
+  </div>
+</div>
+<% } %>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>مسير رواتب — <strong><%= months[filters.month-1] %> <%= filters.year %></strong></span>
+    <button onclick="printPage()" class="btn btn-sm btn-outline-secondary no-print"><i class="bi bi-printer me-1"></i>طباعة</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table" style="font-size:0.85rem">
+      <thead>
+        <tr>
+          <th>الموظف</th>
+          <th>القسم</th>
+          <th>الراتب الأساسي</th>
+          <th>الإجمالي</th>
+          <th>تأمينات</th>
+          <th>ضريبة</th>
+          <th>خصومات</th>
+          <th>الصافي</th>
+          <th>الحالة</th>
+          <th class="no-print">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (records.length > 0) { %>
+          <% records.forEach(r => { %>
+          <tr>
+            <td>
+              <div class="emp-info">
+                <div class="emp-avatar" style="width:30px;height:30px;font-size:0.75rem"><%= r.employee_name.charAt(0) %></div>
+                <div>
+                  <div class="fw-600"><%= r.employee_name %></div>
+                  <div class="emp-code"><%= r.employee_code %></div>
+                </div>
+              </div>
+            </td>
+            <td><small><%= r.department_name||'—' %></small></td>
+            <td><%= Number(r.base_salary).toLocaleString('ar-EG') %></td>
+            <td class="fw-600"><%= Number(r.gross_salary).toLocaleString('ar-EG') %></td>
+            <td class="text-warning"><%= Number(r.social_insurance_employee).toLocaleString('ar-EG') %></td>
+            <td class="text-danger"><%= Number(r.income_tax).toLocaleString('ar-EG') %></td>
+            <td class="text-danger"><%= Number((r.absence_deduction||0)+(r.late_deduction||0)).toLocaleString('ar-EG') %></td>
+            <td class="fw-700 text-success"><%= Number(r.net_salary).toLocaleString('ar-EG') %></td>
+            <td>
+              <% const ps={draft:'مسودة',approved:'معتمد',paid:'مدفوع'} %>
+              <span class="status-badge <%= r.status %>"><%= ps[r.status] %></span>
+            </td>
+            <td class="no-print">
+              <div class="action-btns">
+                <a href="/payroll/<%= r.id %>" class="btn btn-xs btn-outline-info" title="عرض"><i class="bi bi-eye"></i></a>
+                <% if (r.status === 'draft') { %>
+                <form action="/payroll/<%= r.id %>/approve" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-xs btn-success" title="اعتماد"><i class="bi bi-check"></i></button>
+                </form>
+                <% } %>
+                <% if (r.status === 'approved') { %>
+                <button type="button" class="btn btn-xs btn-primary" title="صرف"
+                  onclick="showPayModal(<%= r.id %>)"><i class="bi bi-cash"></i></button>
+                <% } %>
+                <% if (r.status === 'draft') { %>
+                <form action="/payroll/<%= r.id %>?_method=DELETE" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-xs btn-outline-danger"
+                    onclick="return confirm('حذف هذا السجل؟')"><i class="bi bi-trash"></i></button>
+                </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="10" class="text-center py-5 text-muted">
+              <i class="bi bi-cash-coin" style="font-size:2.5rem;opacity:0.2;display:block;margin-bottom:10px"></i>
+              لا يوجد مسير رواتب لهذا الشهر. اضغط "توليد المسير" لبدء الحساب.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pay Modal -->
+<div class="modal fade" id="payModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-700"><i class="bi bi-cash-coin text-success me-2"></i>تسجيل صرف الراتب</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="payForm" method="POST">
+        <div class="modal-body">
+          <label class="form-label">تاريخ الصرف</label>
+          <input type="date" name="payment_date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i>تأكيد الصرف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function showPayModal(id) {
+  document.getElementById('payForm').action = `/payroll/${id}/paid`;
+  new bootstrap.Modal(document.getElementById('payModal')).show();
+}
+</script>
